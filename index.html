@@ -106,18 +106,28 @@
     <script src="auth.js"></script>
     <script>
         (async () => {
-            await initAuth();
-            const user = window.currentUser || (typeof currentUser !== 'undefined' && currentUser);
-            if (user) {
-                document.getElementById('signin-wall').style.display = 'none';
-                document.getElementById('grid-container').style.display = 'grid';
-            } else {
-                document.getElementById('signin-wall').style.display = 'block';
-                document.getElementById('grid-container').style.display = 'none';
-                document.getElementById('pro-banner').style.display = 'none';
-                if (typeof handleAuthHeaderClick === 'function') {
-                    handleAuthHeaderClick();
+            try {
+                await initAuth();
+                const user = window.currentUser || (typeof currentUser !== 'undefined' && currentUser);
+                if (user) {
+                    document.getElementById('signin-wall').style.display = 'none';
+                    document.getElementById('grid-container').style.display = 'grid';
+                } else {
+                    document.getElementById('signin-wall').style.display = 'block';
+                    document.getElementById('grid-container').style.display = 'none';
+                    document.getElementById('pro-banner').style.display = 'none';
+                    if (typeof handleAuthHeaderClick === 'function') {
+                        handleAuthHeaderClick();
+                    }
                 }
+            } catch (error) {
+                console.error('Authentication initialization failed:', error);
+                const signinWall = document.getElementById('signin-wall');
+                signinWall.style.display = 'block';
+                signinWall.querySelector('p').textContent = error.message;
+                const retryButton = signinWall.querySelector('.signin-cta');
+                retryButton.textContent = 'Try again';
+                retryButton.onclick = () => window.location.reload();
             }
         })();
     </script>

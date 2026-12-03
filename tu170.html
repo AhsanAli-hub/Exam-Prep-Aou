@@ -487,7 +487,7 @@
             buildSetupScreen();
         } catch (error) {
             console.error(error);
-            setupScreen.innerHTML = '<div class="loading" style="color:#ef4444;">⚠️ Error loading questions.<br><small>' + escapeHtml(error.message) + '</small></div>';
+            setupScreen.innerHTML = '<div class="loading" style="color:#ef4444;">⚠️ Unable to load the quiz.<br><small>' + escapeHtml(error.message) + '</small><br><button type="button" class="chip-btn" onclick="window.location.reload()">Try again</button></div>';
         }
     }
 

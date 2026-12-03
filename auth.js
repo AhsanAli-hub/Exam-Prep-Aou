@@ -4,6 +4,7 @@ const ADMIN_EMAIL = 'ahsan.ali72@outlook.com';
 const REDIRECT_URL = 'https://exam-prep-aou.online/';
 const EMAIL_COOLDOWN_SECONDS = 90;
 const COOLDOWN_STORAGE_KEY = 'exam_prep_email_cooldown_until';
+const AUTH_INIT_TIMEOUT_MS = 15000;
 
 /* ====================== COURSE PRICING & LABELS ====================== */
 const COURSE_CONFIG = {
@@ -1141,7 +1142,7 @@ window.signOutUser = async function() {
 };
 
 /* ====================== INIT SESSION, AUTO-EXPIRY & DEVICE CHECK ====================== */
-window.initAuth = async function() {
+async function initializeAuth() {
     injectAuthUI();
 
     if (window.location.hash.includes('type=recovery')) {
@@ -1279,6 +1280,22 @@ window.initAuth = async function() {
         unlockedCourses: window.unlockedCourses,
         deviceBlocked: false
     };
+}
+
+let authInitialization = null;
+window.initAuth = function() {
+    if (!authInitialization) {
+        authInitialization = initializeAuth();
+    }
+
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+            reject(new Error('Authentication initialization timed out. Check your connection and try again.'));
+        }, AUTH_INIT_TIMEOUT_MS);
+    });
+
+    return Promise.race([authInitialization, timeout]).finally(() => clearTimeout(timeoutId));
 };
 
 /* ====================== CACHED QUESTION LOADER ====================== */
