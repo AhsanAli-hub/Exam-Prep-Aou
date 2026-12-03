@@ -269,9 +269,9 @@
     };
 
     /* ====================== ICONS ====================== */
-    const EYE_OPEN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
-    const EYE_OFF_SVG  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
-    const SLIDERS_SVG  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="10" cy="21" r="2"/></svg>`;
+    const TU170_EYE_OPEN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const TU170_EYE_OFF_SVG  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
+    const TU170_SLIDERS_SVG  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="10" cy="21" r="2"/></svg>`;
 
     /* ====================== STATE ====================== */
     let allQuestions = [];
@@ -551,7 +551,7 @@
                 <div class="setup-options-group">
                     <div class="option-strip">
                         <div class="option-strip-left">
-                            <span class="option-icon-badge">${SLIDERS_SVG}</span>
+                            <span class="option-icon-badge">${TU170_SLIDERS_SVG}</span>
                             <div class="toggle-label">
                                 <strong>Number of MCQs</strong>
                                 <span>Randomly pulled from selected chapters</span>
@@ -569,7 +569,7 @@
 
                     <div class="option-strip">
                         <div class="option-strip-left">
-                            <span class="option-icon-badge">${EYE_OPEN_SVG}</span>
+                            <span class="option-icon-badge">${TU170_EYE_OPEN_SVG}</span>
                             <div class="toggle-label">
                                 <strong>Show Answer & Explanation</strong>
                                 <span>Check answers after each MCQ (off = straight to Next)</span>
@@ -702,7 +702,7 @@
     function updateLiveShowAnswerUI() {
         liveShowAnswerBtn.classList.toggle('active', showAnswerEnabled);
         liveShowAnswerBtn.setAttribute('aria-pressed', String(showAnswerEnabled));
-        liveShowAnswerBtn.innerHTML = `${showAnswerEnabled ? EYE_OPEN_SVG : EYE_OFF_SVG}<span>Show Answer</span><span class="mini-pill" aria-hidden="true"></span>`;
+        liveShowAnswerBtn.innerHTML = `${showAnswerEnabled ? TU170_EYE_OPEN_SVG : TU170_EYE_OFF_SVG}<span>Show Answer</span><span class="mini-pill" aria-hidden="true"></span>`;
         liveScoreEl.style.display = showAnswerEnabled ? 'inline-block' : 'none';
     }
 
