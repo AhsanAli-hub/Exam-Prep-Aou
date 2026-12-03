@@ -27,12 +27,21 @@
         .pro-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em; }
         .theme-toggle { background: var(--purple-light); border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
 
-        /* PAYWALL BANNER */
+        /* PAYWALL & RESUME BANNERS */
         .paywall-banner { background: linear-gradient(135deg, var(--purple), #6d28d9); color: #fff; padding: 20px 24px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; box-shadow: var(--shadow-md); }
         .paywall-info h3 { margin: 0 0 4px 0; font-size: 1.1rem; font-weight: 800; }
         .paywall-info p { margin: 0; font-size: 0.88rem; opacity: 0.92; }
         .paywall-cta { padding: 12px 22px; background: #fff; color: var(--purple); border: none; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
         .paywall-cta:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+        .resume-banner { background: var(--card-bg); border: 2px solid var(--purple); padding: 18px 22px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; box-shadow: var(--shadow-md); }
+        .resume-info h3 { margin: 0 0 4px 0; font-size: 1.05rem; font-weight: 800; color: var(--purple); }
+        .resume-info p { margin: 0; font-size: 0.86rem; color: var(--text-muted); font-weight: 600; }
+        .resume-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .resume-cta { padding: 11px 20px; background: var(--purple); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .resume-cta:hover { background: var(--purple-hover); }
+        .discard-cta { padding: 11px 14px; background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .discard-cta:hover { border-color: var(--error); color: var(--error); }
 
         /* AUTH MODAL */
         .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
@@ -89,6 +98,7 @@
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 15px; flex-wrap: wrap; }
         .top-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .progress-text { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .saved-pill { font-size: 0.74rem; font-weight: 700; color: var(--success); background: rgba(16, 185, 129, 0.12); padding: 4px 10px; border-radius: 20px; }
         .live-score { font-size: 0.95rem; font-weight: 800; color: var(--purple); background: var(--purple-light); padding: 6px 14px; border-radius: 20px; }
         .live-timer { font-size: 0.95rem; font-weight: 800; color: var(--text-muted); background: var(--border); padding: 6px 14px; border-radius: 20px; font-variant-numeric: tabular-nums; }
         .progress-bar-container { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 30px; }
@@ -119,7 +129,11 @@
         .explanation { font-size: 0.95rem; color: var(--text-muted); font-weight: 500; font-style: italic; padding: 14px 18px; background: var(--purple-light); border-left: 4px solid var(--purple); border-radius: 8px; }
         .next-btn { margin-top: 20px; padding: 16px; background: var(--purple); color: white; border: none; border-radius: 14px; cursor: pointer; font-size: 1.05rem; font-weight: 700; display: none; width: 100%; font-family: inherit; }
         .next-btn:hover { background: var(--purple-hover); }
-        .back-btn { margin-top: 10px; padding: 14px; background: transparent; color: var(--purple); border: 2px solid var(--purple); border-radius: 14px; cursor: pointer; font-size: 0.95rem; font-weight: 700; width: 100%; font-family: inherit; }
+        .quiz-nav-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .back-btn { flex: 1; min-width: 160px; padding: 14px; background: transparent; color: var(--purple); border: 2px solid var(--purple); border-radius: 14px; cursor: pointer; font-size: 0.95rem; font-weight: 700; font-family: inherit; }
+        .back-btn:hover { background: var(--purple-light); }
+        .reset-btn { padding: 14px 18px; background: transparent; color: var(--text-muted); border: 2px solid var(--border); border-radius: 14px; cursor: pointer; font-size: 0.9rem; font-weight: 700; font-family: inherit; }
+        .reset-btn:hover { border-color: var(--error); color: var(--error); }
 
         .score-screen { display: none; width: 100%; background: var(--card-bg); padding: 48px 40px; border-radius: 20px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
         .score-header { text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 24px; }
@@ -155,7 +169,7 @@
         .review-expl { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; margin-top: 8px; line-height: 1.5; padding-left: 12px; border-left: 2px solid var(--border); }
 
         .loading { text-align: center; padding: 40px; color: var(--text-muted); font-weight: 600; }
-        @media (max-width: 600px) { body { padding: 15px; } .quiz-main { padding: 25px; } .score-screen { padding: 30px 22px; } .score-percent { font-size: 3.4rem; } .main-header h1 { font-size: 1.2rem; } .question { font-size: 1.1rem; } .option-btn { padding: 15px; } .setup-card { padding: 22px; } .setup-footer { flex-direction: column; align-items: stretch; } .start-btn { width: 100%; } .top-bar { flex-direction: column; align-items: stretch; } .top-left { justify-content: center; } .btn-primary, .btn-outline { flex: 1; min-width: 0; } }
+        @media (max-width: 600px) { body { padding: 15px; } .quiz-main { padding: 25px; } .score-screen { padding: 30px 22px; } .score-percent { font-size: 3.4rem; } .main-header h1 { font-size: 1.2rem; } .question { font-size: 1.1rem; } .option-btn { padding: 15px; } .setup-card { padding: 22px; } .setup-footer { flex-direction: column; align-items: stretch; } .start-btn { width: 100%; } .top-bar { flex-direction: column; align-items: stretch; } .top-left { justify-content: center; } .btn-primary, .btn-outline { flex: 1; min-width: 0; } .resume-actions { width: 100%; } .resume-cta { flex: 1; } }
     </style>
 </head>
 <body>
@@ -176,6 +190,7 @@
             <div class="top-left">
                 <div class="progress-text" id="progress-text">Question 1</div>
                 <div class="live-timer" id="live-timer">⏱ 00:00</div>
+                <span class="saved-pill" id="saved-pill">✓ Auto-saved</span>
             </div>
             <div class="live-score" id="live-score">⭐ Score: 0</div>
         </div>
@@ -194,7 +209,10 @@
         <button class="show-answer-btn" id="show-answer-btn">💡 Show Answer</button>
         <div class="feedback-container"><div class="feedback-status" id="feedback-status"></div><div class="explanation" id="explanation" style="display: none;"></div></div>
         <button class="next-btn" id="next-btn">Next Question ➔</button>
-        <button class="back-btn" onclick="goBackToMenu()">← Back to Chapters</button>
+        <div class="quiz-nav-row">
+            <button class="back-btn" onclick="goBackToMenu()">← Back to Chapters</button>
+            <button class="reset-btn" id="reset-progress-btn" onclick="resetCurrentQuiz()">↺ Reset Progress</button>
+        </div>
     </div>
 
     <div class="score-screen" id="score-screen">
@@ -240,6 +258,7 @@
     let allQuestions = [];
     let activeQuestions = [];
     let setupChapters = [];
+    let chosenChapterNames = [];
     let currentQuestionIndex = 0;
     let score = 0;
     let answered = false;
@@ -256,6 +275,7 @@
     const optionsEl      = document.getElementById('options');
     const nextBtn        = document.getElementById('next-btn');
     const progressText   = document.getElementById('progress-text');
+    const savedPillEl    = document.getElementById('saved-pill');
     const liveScoreEl    = document.getElementById('live-score');
     const liveTimerEl    = document.getElementById('live-timer');
     const feedbackStatus = document.getElementById('feedback-status');
@@ -279,8 +299,6 @@
     const passageHeader  = document.getElementById('passage-header');
 
     passageHeader.addEventListener('click', () => passageBox.classList.toggle('open'));
-
-    /* THEME: handled by theme.js (shared cookie across all pages) */
 
     /* ====================== HELPERS ====================== */
     function escapeHtml(str) {
@@ -315,10 +333,71 @@
         }
     }
 
-    function startTimer() {
-        elapsedSeconds = 0;
-        quizStartTime = Date.now();
-        liveTimerEl.textContent = '⏱ 00:00';
+    /* ====================== BROWSER PROGRESS SAVE / LOAD ====================== */
+    function getSavedQuizKey() {
+        const uid = window.currentUser?.id || 'guest';
+        return `exam_prep_saved_quiz_${uid}_${SUBJECT.key}`;
+    }
+
+    function loadSavedQuiz() {
+        try {
+            const raw = localStorage.getItem(getSavedQuizKey());
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.questionIds) || parsed.questionIds.length === 0) {
+                return null;
+            }
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearSavedQuiz() {
+        try {
+            localStorage.removeItem(getSavedQuizKey());
+        } catch (e) {}
+    }
+
+    function persistQuizState(extra = {}) {
+        if (isRetryRun || !activeQuestions.length) return;
+        const currentQ = activeQuestions[currentQuestionIndex];
+        const payload = {
+            questionIds: activeQuestions.map(q => q.id),
+            currentQuestionIndex,
+            answeredCurrent: Boolean(extra.answeredCurrent),
+            selectedIndex: extra.selectedIndex ?? null,
+            wasRevealed: Boolean(extra.wasRevealed),
+            currentOptionOrder: extra.answeredCurrent && currentQ?._shuffledOptions ? currentQ._shuffledOptions : null,
+            currentCorrectIndex: extra.answeredCurrent && currentQ?._shuffledAnswer !== undefined ? currentQ._shuffledAnswer : null,
+            score,
+            wrongAnswers: wrongAnswers.map(w => ({
+                id: w.id ?? w.ref?.id,
+                q: w.q,
+                userAnswer: w.userAnswer,
+                correctAnswer: w.correctAnswer,
+                explanation: w.explanation
+            })),
+            chosenChapters: chosenChapterNames,
+            showAnswerEnabled,
+            elapsedSeconds,
+            savedAt: Date.now()
+        };
+        try {
+            localStorage.setItem(getSavedQuizKey(), JSON.stringify(payload));
+            if (savedPillEl) {
+                savedPillEl.style.display = 'inline-block';
+                savedPillEl.textContent = '✓ Progress saved';
+            }
+        } catch (e) {
+            console.warn('Could not save quiz progress:', e);
+        }
+    }
+
+    function startTimer(initialOffsetSeconds = 0) {
+        elapsedSeconds = initialOffsetSeconds;
+        quizStartTime = Date.now() - (initialOffsetSeconds * 1000);
+        liveTimerEl.textContent = '⏱ ' + formatTime(elapsedSeconds);
         clearInterval(timerInterval);
         timerInterval = setInterval(() => {
             elapsedSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
@@ -370,7 +449,7 @@
 
             if (!data || data.length === 0) throw new Error('No questions returned from database.');
 
-            allQuestions = data.map(row => {
+            allQuestions = data.map((row, idx) => {
                 const qd = row.question_data;
                 const rawChap = String(qd.chapter || '').trim();
                 const vocabLabel = rawChap
@@ -380,6 +459,7 @@
                 const pTitle = typeof qd.passage === 'object' ? (qd.passage?.title || null) : null;
 
                 return {
+                    id: row.id ?? idx,
                     chapter: pText ? 'Reading' : vocabLabel,
                     passageTitle: pTitle,
                     passageText: pText,
@@ -436,8 +516,38 @@
                 </button>
             </div>` : '';
 
+        let resumeHTML = '';
+        const saved = loadSavedQuiz();
+        if (saved) {
+            const idSet = new Set(allQuestions.map(q => q.id));
+            const validIds = saved.questionIds.filter(id => idSet.has(id));
+            if (validIds.length > 0) {
+                const answeredSoFar = Math.min(
+                    validIds.length,
+                    (saved.currentQuestionIndex || 0) + (saved.answeredCurrent ? 1 : 0)
+                );
+                const chaptersSummary = Array.isArray(saved.chosenChapters) && saved.chosenChapters.length
+                    ? saved.chosenChapters.join(', ')
+                    : 'Saved Session';
+                resumeHTML = `
+                <div class="resume-banner">
+                    <div class="resume-info">
+                        <h3>📌 Continue Where You Left Off</h3>
+                        <p>${answeredSoFar} / ${validIds.length} answered · Score: ${saved.score || 0} · ${escapeHtml(chaptersSummary)}</p>
+                    </div>
+                    <div class="resume-actions">
+                        <button type="button" class="resume-cta" id="resume-quiz-btn">▶ Resume Quiz</button>
+                        <button type="button" class="discard-cta" id="discard-quiz-btn">✕ Clear</button>
+                    </div>
+                </div>`;
+            } else {
+                clearSavedQuiz();
+            }
+        }
+
         setupScreen.innerHTML = `
             ${paywallHTML}
+            ${resumeHTML}
             <div class="setup-card">
                 <div class="card-header-row">
                     <div>
@@ -484,6 +594,11 @@
         if (btn.id === 'select-all-btn') setAllChecked(true);
         else if (btn.id === 'clear-all-btn') setAllChecked(false);
         else if (btn.id === 'start-btn') startQuiz();
+        else if (btn.id === 'resume-quiz-btn') resumeQuiz();
+        else if (btn.id === 'discard-quiz-btn') {
+            clearSavedQuiz();
+            buildSetupScreen();
+        }
     });
 
     function setAllChecked(state) {
@@ -518,7 +633,8 @@
         const checked = [...setupScreen.querySelectorAll('.chapter-checkbox:checked')];
         if (checked.length === 0) return;
 
-        const chosen = new Set(checked.map(cb => setupChapters[Number(cb.dataset.index)].name));
+        chosenChapterNames = checked.map(cb => setupChapters[Number(cb.dataset.index)].name);
+        const chosen = new Set(chosenChapterNames);
         activeQuestions = shuffle(allQuestions.filter(q => chosen.has(q.chapter)));
 
         showAnswerEnabled = document.getElementById('answer-toggle').checked;
@@ -528,15 +644,70 @@
         wrongAnswers = [];
         isRetryRun = false;
 
+        document.getElementById('reset-progress-btn').style.display = 'inline-block';
         setupScreen.style.display = 'none';
         scoreScreen.style.display = 'none';
         quizMain.style.display = 'flex';
 
-        startTimer();
+        startTimer(0);
+        persistQuizState({ answeredCurrent: false });
+        loadQuestion();
+    }
+
+    function resumeQuiz() {
+        const saved = loadSavedQuiz();
+        if (!saved) {
+            buildSetupScreen();
+            return;
+        }
+
+        const idMap = new Map(allQuestions.map(q => [q.id, q]));
+        const restored = saved.questionIds.map(id => idMap.get(id)).filter(Boolean);
+        if (!restored.length) {
+            clearSavedQuiz();
+            buildSetupScreen();
+            return;
+        }
+
+        activeQuestions = restored;
+        chosenChapterNames = Array.isArray(saved.chosenChapters) ? saved.chosenChapters : [];
+        showAnswerEnabled = Boolean(saved.showAnswerEnabled);
+        currentQuestionIndex = Math.min(Math.max(0, saved.currentQuestionIndex || 0), activeQuestions.length - 1);
+        score = saved.score || 0;
+        wrongAnswers = Array.isArray(saved.wrongAnswers)
+            ? saved.wrongAnswers.map(w => ({ ...w, ref: idMap.get(w.id) || null }))
+            : [];
+        isRetryRun = false;
+
+        document.getElementById('reset-progress-btn').style.display = 'inline-block';
+        setupScreen.style.display = 'none';
+        scoreScreen.style.display = 'none';
+        quizMain.style.display = 'flex';
+
+        startTimer(saved.elapsedSeconds || 0);
+        loadQuestion(saved);
+    }
+
+    function resetCurrentQuiz() {
+        if (!confirm('Reset your saved progress for this quiz and start from Question 1?')) return;
+        clearSavedQuiz();
+        currentQuestionIndex = 0;
+        score = 0;
+        wrongAnswers = [];
+        isRetryRun = false;
+        startTimer(0);
+        persistQuizState({ answeredCurrent: false });
         loadQuestion();
     }
 
     function goBackToMenu() {
+        if (!isRetryRun && activeQuestions.length > 0 && currentQuestionIndex < activeQuestions.length) {
+            persistQuizState({
+                answeredCurrent: answered,
+                selectedIndex: activeQuestions[currentQuestionIndex]?._lastSelectedIndex ?? null,
+                wasRevealed: activeQuestions[currentQuestionIndex]?._lastWasRevealed ?? false
+            });
+        }
         stopTimer();
         quizMain.style.display = 'none';
         scoreScreen.style.display = 'none';
@@ -546,11 +717,12 @@
 
     function updateTopBar() {
         liveScoreEl.textContent = `⭐ Score: ${score}`;
-        const percent = (currentQuestionIndex / activeQuestions.length) * 100;
+        const completed = currentQuestionIndex + (answered ? 1 : 0);
+        const percent = (completed / activeQuestions.length) * 100;
         progressBarEl.style.width = percent + '%';
     }
 
-    function loadQuestion() {
+    function loadQuestion(restoredState = null) {
         answered = false;
         feedbackStatus.textContent = '';
         explanationEl.style.display = 'none';
@@ -558,11 +730,9 @@
         nextBtn.style.display = 'none';
         optionsEl.innerHTML = '';
 
-        showAnswerBtn.style.display = showAnswerEnabled ? 'block' : 'none';
-        showAnswerBtn.disabled = false;
-        showAnswerBtn.onclick = revealAnswer;
-
         const q = activeQuestions[currentQuestionIndex];
+        q._lastSelectedIndex = null;
+        q._lastWasRevealed = false;
 
         if (q.passageText) {
             passageBox.classList.add('show');
@@ -577,13 +747,24 @@
             passageBox.classList.remove('show', 'open');
         }
 
-        const pairs = q.options.map((text, i) => ({ text, isCorrect: i === q.answer }));
-        shuffle(pairs);
-        q._shuffledOptions = pairs.map(p => p.text);
-        q._shuffledAnswer = pairs.findIndex(p => p.isCorrect);
+        const isRestoredAnswered = Boolean(
+            restoredState &&
+            restoredState.answeredCurrent &&
+            Array.isArray(restoredState.currentOptionOrder) &&
+            restoredState.currentOptionOrder.length > 0
+        );
+
+        if (isRestoredAnswered) {
+            q._shuffledOptions = restoredState.currentOptionOrder;
+            q._shuffledAnswer = restoredState.currentCorrectIndex;
+        } else {
+            const pairs = q.options.map((text, i) => ({ text, isCorrect: i === q.answer }));
+            shuffle(pairs);
+            q._shuffledOptions = pairs.map(p => p.text);
+            q._shuffledAnswer = pairs.findIndex(p => p.isCorrect);
+        }
 
         progressText.textContent = `Q${currentQuestionIndex + 1} / ${activeQuestions.length}`;
-        updateTopBar();
         questionEl.textContent = q.q;
 
         q._shuffledOptions.forEach((option, index) => {
@@ -599,6 +780,43 @@
             btn.onclick = () => selectOption(index);
             optionsEl.appendChild(btn);
         });
+
+        if (isRestoredAnswered) {
+            answered = true;
+            showAnswerBtn.style.display = 'none';
+            const buttons = document.querySelectorAll('.option-btn');
+            const correctIdx = q._shuffledAnswer;
+            const selIdx = restoredState.selectedIndex;
+            q._lastSelectedIndex = selIdx;
+            q._lastWasRevealed = Boolean(restoredState.wasRevealed);
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIdx) btn.classList.add('correct');
+                else if (!restoredState.wasRevealed && idx === selIdx) btn.classList.add('wrong');
+            });
+
+            if (restoredState.wasRevealed) {
+                feedbackStatus.textContent = `💡 The correct answer is: ${q._shuffledOptions[correctIdx]}`;
+                feedbackStatus.style.color = "var(--purple)";
+            } else if (selIdx === correctIdx) {
+                feedbackStatus.textContent = "✅ Correct!";
+                feedbackStatus.style.color = "var(--success)";
+            } else {
+                feedbackStatus.textContent = `❌ Incorrect. The correct answer is: ${q._shuffledOptions[correctIdx]}`;
+                feedbackStatus.style.color = "var(--error)";
+            }
+
+            explanationEl.textContent = `💡 Explanation: ${q.explanation || 'No explanation provided.'}`;
+            explanationEl.style.display = 'block';
+            nextBtn.style.display = 'block';
+        } else {
+            showAnswerBtn.style.display = showAnswerEnabled ? 'block' : 'none';
+            showAnswerBtn.disabled = false;
+            showAnswerBtn.onclick = revealAnswer;
+        }
+
+        updateTopBar();
     }
 
     function selectOption(selectedIndex) {
@@ -607,6 +825,9 @@
         answered = true;
 
         const q = activeQuestions[currentQuestionIndex];
+        q._lastSelectedIndex = selectedIndex;
+        q._lastWasRevealed = false;
+
         const buttons = document.querySelectorAll('.option-btn');
         const correctIdx = q._shuffledAnswer;
 
@@ -624,6 +845,7 @@
             feedbackStatus.textContent = `❌ Incorrect. The correct answer is: ${q._shuffledOptions[correctIdx]}`;
             feedbackStatus.style.color = "var(--error)";
             wrongAnswers.push({
+                id: q.id,
                 ref: q,
                 q: q.q,
                 userAnswer: q._shuffledOptions[selectedIndex],
@@ -636,6 +858,12 @@
         explanationEl.style.display = 'block';
         updateTopBar();
         nextBtn.style.display = 'block';
+
+        persistQuizState({
+            answeredCurrent: true,
+            selectedIndex,
+            wasRevealed: false
+        });
     }
 
     function revealAnswer() {
@@ -643,6 +871,9 @@
         answered = true;
 
         const q = activeQuestions[currentQuestionIndex];
+        q._lastSelectedIndex = null;
+        q._lastWasRevealed = true;
+
         const buttons = document.querySelectorAll('.option-btn');
         const correctIdx = q._shuffledAnswer;
 
@@ -652,6 +883,7 @@
         });
 
         wrongAnswers.push({
+            id: q.id,
             ref: q,
             q: q.q,
             userAnswer: '(answer revealed)',
@@ -667,12 +899,23 @@
         showAnswerBtn.style.display = 'none';
         nextBtn.style.display = 'block';
         updateTopBar();
+
+        persistQuizState({
+            answeredCurrent: true,
+            selectedIndex: null,
+            wasRevealed: true
+        });
     }
 
     nextBtn.onclick = () => {
         currentQuestionIndex++;
-        if (currentQuestionIndex < activeQuestions.length) loadQuestion();
-        else showScore();
+        if (currentQuestionIndex < activeQuestions.length) {
+            persistQuizState({ answeredCurrent: false });
+            loadQuestion();
+        } else {
+            if (!isRetryRun) clearSavedQuiz();
+            showScore();
+        }
     };
 
     document.addEventListener('keydown', (e) => {
@@ -720,7 +963,8 @@
             usedChapters.forEach(ch => saveHighScore(ch, percent));
         }
 
-        if (wrongAnswers.length > 0) {
+        const validWrong = wrongAnswers.filter(w => w.ref);
+        if (validWrong.length > 0) {
             retryWrongBtn.style.display = 'inline-block';
             retryWrongBtn.onclick = retryWrongAnswers;
         } else {
@@ -745,16 +989,18 @@
     }
 
     function retryWrongAnswers() {
-        activeQuestions = shuffle(wrongAnswers.map(w => w.ref));
+        activeQuestions = shuffle(wrongAnswers.filter(w => w.ref).map(w => w.ref));
         wrongAnswers = [];
         currentQuestionIndex = 0;
         score = 0;
         isRetryRun = true;
 
+        document.getElementById('reset-progress-btn').style.display = 'none';
+        savedPillEl.style.display = 'none';
         scoreScreen.style.display = 'none';
         quizMain.style.display = 'flex';
 
-        startTimer();
+        startTimer(0);
         loadQuestion();
     }
 
