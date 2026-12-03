@@ -109,11 +109,10 @@
         .start-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .quiz-main { background: var(--card-bg); padding: 40px; border-radius: 20px; box-shadow: var(--shadow-md); min-height: 500px; display: none; flex-direction: column; border: 1px solid var(--border); }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 15px; flex-wrap: wrap; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); gap: 15px; flex-wrap: wrap; }
         .top-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .top-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .progress-text { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-        .saved-pill { font-size: 0.74rem; font-weight: 700; color: var(--success); background: rgba(16, 185, 129, 0.12); padding: 4px 10px; border-radius: 20px; }
+        .progress-text { font-size: 0.78rem; color: var(--purple); background: var(--purple-light); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 7px 12px; border-radius: 999px; }
         .live-score { font-size: 0.95rem; font-weight: 800; color: var(--purple); background: var(--purple-light); padding: 6px 14px; border-radius: 20px; }
         .mode-toggle-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text-muted); cursor: pointer; font-family: inherit; box-shadow: var(--shadow-sm); transition: all 0.2s ease; }
         .mode-toggle-btn:hover { border-color: var(--purple); color: var(--purple); transform: translateY(-1px); }
@@ -160,6 +159,19 @@
         .back-btn:hover { background: var(--purple-light); }
         .reset-btn { padding: 14px 18px; background: transparent; color: var(--text-muted); border: 2px solid var(--border); border-radius: 14px; cursor: pointer; font-size: 0.9rem; font-weight: 700; font-family: inherit; }
         .reset-btn:hover { border-color: var(--error); color: var(--error); }
+        .confirm-dialog { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--border); border-radius: 20px; background: var(--card-bg); color: var(--text-main); box-shadow: var(--shadow-lg); }
+        .confirm-dialog::backdrop { background: rgb(15 23 42 / 0.58); backdrop-filter: blur(3px); }
+        .confirm-dialog-icon { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 18px; border-radius: 14px; background: #fef2f2; color: var(--error); font-size: 1.4rem; }
+        [data-theme="dark"] .confirm-dialog-icon { background: #451a1a; }
+        .confirm-dialog h2 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 800; }
+        .confirm-dialog p { margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; }
+        .confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+        .confirm-dialog-actions button { padding: 10px 16px; border-radius: 11px; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+        .confirm-dialog-cancel { border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); }
+        .confirm-dialog-cancel:hover { background: var(--bg); }
+        .confirm-dialog-reset { border: 1px solid var(--error); background: var(--error); color: #fff; }
+        .confirm-dialog-reset:hover { background: #dc2626; }
+        .confirm-dialog-actions button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 
         .score-screen { display: none; width: 100%; background: var(--card-bg); padding: 48px 40px; border-radius: 20px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
         .score-header { text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 24px; }
@@ -216,7 +228,6 @@
             <div class="top-left">
                 <div class="progress-text" id="progress-text">Question 1</div>
                 <div class="live-timer" id="live-timer">⏱ 00:00</div>
-                <span class="saved-pill" id="saved-pill">✓ Auto-saved</span>
             </div>
             <div class="top-right">
                 <button type="button" class="mode-toggle-btn active" id="live-show-answer-toggle" onclick="toggleLiveShowAnswer()" aria-pressed="true"></button>
@@ -242,6 +253,16 @@
             <button class="reset-btn" id="reset-progress-btn" onclick="resetCurrentQuiz()">↺ Reset Progress</button>
         </div>
     </div>
+
+    <dialog class="confirm-dialog" id="reset-confirm-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-description">
+        <div class="confirm-dialog-icon" aria-hidden="true">↺</div>
+        <h2 id="reset-dialog-title">Start this quiz over?</h2>
+        <p id="reset-dialog-description">Your saved answers and progress for this quiz will be cleared. You’ll return to Question 1.</p>
+        <div class="confirm-dialog-actions">
+            <form method="dialog"><button class="confirm-dialog-cancel" type="submit">Keep progress</button></form>
+            <button class="confirm-dialog-reset" type="button" onclick="confirmResetQuiz()">Reset quiz</button>
+        </div>
+    </dialog>
 
     <div class="score-screen" id="score-screen">
         <div class="score-header">Quiz Complete</div>
@@ -308,7 +329,6 @@
     const nextBtn        = document.getElementById('next-btn');
     const liveShowAnswerBtn = document.getElementById('live-show-answer-toggle');
     const progressText   = document.getElementById('progress-text');
-    const savedPillEl    = document.getElementById('saved-pill');
     const liveScoreEl    = document.getElementById('live-score');
     const liveTimerEl    = document.getElementById('live-timer');
     const feedbackStatus = document.getElementById('feedback-status');
@@ -419,10 +439,6 @@
         };
         try {
             localStorage.setItem(getSavedQuizKey(), JSON.stringify(payload));
-            if (savedPillEl) {
-                savedPillEl.style.display = 'inline-block';
-                savedPillEl.textContent = '✓ Progress saved';
-            }
         } catch (e) {
             console.warn('Could not save quiz progress:', e);
         }
@@ -816,7 +832,11 @@
     }
 
     function resetCurrentQuiz() {
-        if (!confirm('Reset your saved progress for this quiz and start from Question 1?')) return;
+        document.getElementById('reset-confirm-dialog').showModal();
+    }
+
+    function confirmResetQuiz() {
+        document.getElementById('reset-confirm-dialog').close();
         clearSavedQuiz();
         currentQuestionIndex = 0;
         score = 0;
@@ -1156,7 +1176,6 @@
         isRetryRun = true;
 
         document.getElementById('reset-progress-btn').style.display = 'none';
-        savedPillEl.style.display = 'none';
         scoreScreen.style.display = 'none';
         quizMain.style.display = 'flex';
 
