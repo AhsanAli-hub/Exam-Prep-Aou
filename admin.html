@@ -4,15 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Command Center — Exams Prep</title>
+    <script src="theme.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        :root { --purple: #8b5cf6; --purple-hover: #7c3aed; --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --border: #334155; --success: #10b981; --error: #ef4444; --warn: #f59e0b; }
+        :root { color-scheme: light; --purple: #7c3aed; --purple-hover: #6d28d9; --purple-soft: #f5f3ff; --purple-strong: #6d28d9; --blue: #2563eb; --blue-soft: #eff6ff; --bg: #f5f6fa; --card: #fff; --text: #182033; --muted: #687386; --border: #e2e6ee; --success: #059669; --error: #dc2626; --warn: #b45309; --shadow: 0 12px 32px rgba(24, 32, 51, .06); --shadow-small: 0 2px 8px rgba(24, 32, 51, .06); }
+        [data-theme="dark"] { color-scheme: dark; --purple: #a78bfa; --purple-hover: #8b5cf6; --purple-soft: #312e81; --purple-strong: #c4b5fd; --blue: #60a5fa; --blue-soft: #172554; --bg: #0b1120; --card: #151f32; --text: #e7edf7; --muted: #9aa8bd; --border: #2a3850; --success: #34d399; --error: #f87171; --warn: #fbbf24; --shadow: 0 12px 32px rgba(0, 0, 0, .2); --shadow-small: 0 2px 8px rgba(0, 0, 0, .16); }
         * { box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 28px 18px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 940px; display: flex; flex-direction: column; gap: 20px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 32px 24px 56px; display: flex; justify-content: center; min-height: 100vh; transition: background-color .2s, color .2s; }
+        .container { width: 100%; max-width: 1180px; display: flex; flex-direction: column; gap: 20px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow-small); }
         .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .hero { border: 0; color: #fff; background: linear-gradient(120deg, #5b21b6, #7c3aed 58%, #8b5cf6); box-shadow: 0 16px 38px rgba(109, 40, 217, .2); padding: 28px; }
+        .hero h1 { margin: 0; color: #fff; font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 800; letter-spacing: -.035em; }
+        .hero .sub { margin: 7px 0 0; color: rgba(255,255,255,.78); }
+        .hero .back { color: rgba(255,255,255,.86); }
+        .hero .back:hover { color: #fff; }
+        .hero #guard-msg { color: rgba(255,255,255,.82); }
+        .header-actions { display: flex; align-items: center; gap: 9px; }
+        .last-refreshed { color: rgba(255,255,255,.72); font-size: .73rem; white-space: nowrap; }
+        .theme-toggle { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.35); border-radius: 12px; background: rgba(255,255,255,.13); color: #fff; cursor: pointer; font-size: 1.1rem; }
+        .theme-toggle:hover { background: rgba(255,255,255,.24); }
         h1 { margin: 0; color: var(--purple); font-size: 1.5rem; font-weight: 800; }
         h2 { margin: 0 0 6px 0; color: var(--purple); font-size: 1.18rem; font-weight: 800; }
         .sub { margin: 0 0 16px 0; color: var(--muted); font-size: 0.87rem; }
@@ -21,15 +33,18 @@
 
         /* Stats Grid */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 18px; }
-        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+        .stat-box { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 14px 16px; }
         .stat-num { font-size: 1.55rem; font-weight: 800; color: var(--text); }
+        .hero .stat-num { color: #fff; }
         .stat-num.warn { color: var(--warn); }
         .stat-num.ok { color: var(--success); }
-        .stat-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .hero .stat-num.warn { color: #fde68a; }
+        .hero .stat-num.ok { color: #a7f3d0; }
+        .stat-label { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,.75); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.07em; }
 
         /* Navigation Tabs */
-        .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-        .tab-btn { padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); color: var(--muted); font-weight: 800; font-size: 0.86rem; cursor: pointer; font-family: inherit; }
+        .tabs { display: flex; gap: 7px; flex-wrap: wrap; padding: 7px; border: 1px solid var(--border); border-radius: 15px; background: var(--card); box-shadow: var(--shadow-small); }
+        .tab-btn { padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 750; font-size: 0.84rem; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
         .tab-btn:hover { border-color: var(--purple); color: var(--text); }
         .tab-btn.active { background: var(--purple); border-color: var(--purple); color: #fff; }
         .tab-panel { display: none; flex-direction: column; gap: 20px; }
@@ -37,15 +52,16 @@
 
         /* Form Inputs & Buttons */
         label { display: block; font-weight: 700; font-size: 0.86rem; margin: 12px 0 6px; }
-        select, input[type="file"], input[type="text"], input[type="datetime-local"], textarea { width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem; color-scheme: dark; }
+        select, input[type="file"], input[type="text"], input[type="datetime-local"], textarea { width: 100%; padding: 11px 13px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem; color-scheme: inherit; }
+        select:focus, input:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--purple) 20%, transparent); border-color: var(--purple); }
         textarea { min-height: 160px; font-family: monospace; font-size: 0.84rem; }
         .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
         .checkline { display: flex; align-items: center; gap: 9px; margin: 10px 0; color: var(--text); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
         .checkline input { width: 17px; height: 17px; accent-color: var(--purple); }
         .hint { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin-top: 9px; }
         .col { flex: 1; min-width: 190px; }
-        .btn { padding: 11px 18px; background: var(--purple); color: #fff; border: none; border-radius: 11px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
-        .btn:hover:not(:disabled) { background: var(--purple-hover); }
+        .btn { padding: 11px 18px; background: var(--purple); color: #fff; border: none; border-radius: 11px; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit; transition: transform .15s, background .15s; }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--purple-hover); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn.secondary { background: var(--bg); border: 1.5px solid var(--border); color: var(--text); }
         .btn.secondary:hover { border-color: var(--purple); color: var(--purple); }
@@ -101,8 +117,8 @@
         .app-dialog-backdrop.open { display: flex; animation: dialogFadeIn .16s ease-out; }
         .app-dialog {
             width: 100%; max-width: 455px; padding: 26px;
-            background: #1e293b; color: var(--text);
-            border: 1px solid #475569; border-radius: 21px;
+            background: var(--card); color: var(--text);
+            border: 1px solid var(--border); border-radius: 21px;
             box-shadow: 0 24px 80px rgba(0,0,0,.5);
             animation: dialogRise .18s ease-out;
         }
@@ -112,19 +128,19 @@
             font-size: 23px; margin-bottom: 16px;
         }
         .app-dialog-icon.danger { background: rgba(239,68,68,.14); }
-        .app-dialog-eyebrow { color: #a78bfa; font-size: .68rem; font-weight: 800; letter-spacing: .12em; margin-bottom: 7px; }
-        .app-dialog-title { color: #f8fafc; font-size: 1.2rem; line-height: 1.35; font-weight: 800; margin: 0 0 9px; }
-        .app-dialog-message { color: #cbd5e1; font-size: .9rem; line-height: 1.6; margin: 0; white-space: pre-line; }
+        .app-dialog-eyebrow { color: var(--purple); font-size: .68rem; font-weight: 800; letter-spacing: .12em; margin-bottom: 7px; }
+        .app-dialog-title { color: var(--text); font-size: 1.2rem; line-height: 1.35; font-weight: 800; margin: 0 0 9px; }
+        .app-dialog-message { color: var(--muted); font-size: .9rem; line-height: 1.6; margin: 0; white-space: pre-line; }
         .app-dialog-input-wrap { margin-top: 17px; }
         .app-dialog-input-wrap[hidden] { display: none; }
-        .app-dialog-input-wrap label { display: block; color: #e2e8f0; margin: 0 0 7px; font-size: .82rem; font-weight: 700; }
-        .app-dialog-input { width: 100%; padding: 12px 13px; color: #f8fafc; background: #0f172a; border: 1.5px solid #475569; border-radius: 11px; font: inherit; outline: none; }
+        .app-dialog-input-wrap label { display: block; color: var(--text); margin: 0 0 7px; font-size: .82rem; font-weight: 700; }
+        .app-dialog-input { width: 100%; padding: 12px 13px; color: var(--text); background: var(--bg); border: 1.5px solid var(--border); border-radius: 11px; font: inherit; outline: none; }
         .app-dialog-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139,92,246,.16); }
         .app-dialog-error { min-height: 18px; color: #f87171; font-size: .76rem; font-weight: 600; margin-top: 6px; }
         .app-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
         .app-dialog-btn { min-width: 102px; padding: 11px 16px; border-radius: 11px; border: 1px solid transparent; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
-        .app-dialog-btn.cancel { color: #e2e8f0; background: #0f172a; border-color: #475569; }
-        .app-dialog-btn.cancel:hover { border-color: #94a3b8; }
+        .app-dialog-btn.cancel { color: var(--text); background: var(--bg); border-color: var(--border); }
+        .app-dialog-btn.cancel:hover { border-color: var(--muted); }
         .app-dialog-btn.confirm { color: #fff; background: var(--purple); }
         .app-dialog-btn.confirm:hover { background: var(--purple-hover); }
         .app-dialog-btn.confirm.danger { background: #dc2626; }
@@ -136,17 +152,45 @@
             .app-dialog-actions { flex-direction: column-reverse; }
             .app-dialog-btn { width: 100%; }
         }
+        .badge { background: var(--purple-soft); color: var(--purple-strong); }
+        .badge.ok { color: var(--success); }
+        .badge.warn { color: var(--warn); }
+        .act-btn.mail { background: var(--purple-soft); color: var(--purple-strong); }
+        .act-btn.edit { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+        .chip-revoke { background: color-mix(in srgb, var(--success) 14%, transparent); }
+        .item { border-radius: 13px; }
+        .status { border: 1px solid var(--border); }
+        .btn.secondary, .preset-pill, .mini-pill { transition: border-color .15s, color .15s, background .15s; }
+        button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--purple) 45%, transparent); outline-offset: 2px; }
+        @media (max-width: 700px) {
+            body { padding: 18px 13px 36px; }
+            .card { padding: 18px; }
+            .hero { padding: 21px; }
+            .header-actions { flex-wrap: wrap; justify-content: flex-start; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tab-btn { padding: 10px 7px; }
+            .item-info { min-width: 100%; }
+        }
     </style>
 </head>
 <body>
 <div class="container">
     <!-- HEADER & LIVE STATS -->
-    <div class="card">
+    <div class="card hero">
         <div class="top">
-            <h1>⚡ Admin Command Center</h1>
-            <a href="index.html" class="back">← Back to Site</a>
+            <div>
+                <h1>⚡ Admin dashboard</h1>
+                <p class="sub">Manage course access, content, and site-wide settings.</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Switch to dark mode" title="Switch theme">🌙</button>
+                <button type="button" class="btn secondary" id="refresh-dashboard" onclick="refreshDashboard()" style="display: none;">↻ Refresh</button>
+                <span class="last-refreshed" id="last-refreshed" aria-live="polite"></span>
+                <a href="index.html" class="back">← Back to site</a>
+            </div>
         </div>
-        <div id="guard-msg" style="color: var(--muted); font-weight: 600; margin-top: 12px;">Checking admin permissions...</div>
+        <div id="guard-msg" style="font-weight: 600; margin-top: 16px;">Checking admin permissions...</div>
         <div class="stats-grid" id="stats-grid" style="display: none;">
             <div class="stat-box"><div class="stat-num warn" id="stat-pending">0</div><div class="stat-label">Pending Requests</div></div>
             <div class="stat-box"><div class="stat-num" id="stat-students">0</div><div class="stat-label">Total Students</div></div>
@@ -163,6 +207,7 @@
             <button type="button" class="tab-btn" onclick="switchTab('site', this)">🌐 Site Controls</button>
             <button type="button" class="tab-btn" onclick="switchTab('upload', this)">➕ Upload MCQs</button>
             <button type="button" class="tab-btn" onclick="switchTab('manage', this)">🗂️ Edit / Delete MCQs</button>
+            <button type="button" class="tab-btn" onclick="switchTab('backups', this)">📦 Data &amp; Backups</button>
         </div>
 
         <!-- TAB 1: ACCESS REQUESTS -->
@@ -327,6 +372,29 @@
                 <div id="question-search-list" class="list" style="margin-top: 10px;"></div>
                 <div id="chapter-list" class="list" style="margin-top: 14px;"></div>
                 <div class="status" id="manage-status"></div>
+            </div>
+        </div>
+
+        <!-- TAB: DATA & BACKUPS -->
+        <div class="tab-panel" id="tab-backups">
+            <div class="card">
+                <h2>📦 Content backup</h2>
+                <p class="sub">Download every course question as one JSON file. To restore, upload the backup from the MCQ uploader one course at a time; existing duplicate questions are skipped and access tiers are preserved.</p>
+                <div class="item">
+                    <div class="item-info">
+                        <div class="item-title">All course questions</div>
+                        <div class="item-meta">Includes question text, options, answers, explanations, and course/topic metadata.</div>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="btn" id="export-all-questions" onclick="exportAllQuestionsJSON()">Download full backup</button>
+                    </div>
+                </div>
+                <div class="status" id="backup-status"></div>
+            </div>
+            <div class="card">
+                <h2>🎓 Student directory export</h2>
+                <p class="sub">Download a CSV for offline administration. The export includes account email, student ID, access, expiry, device count, and registration date—never device identifiers.</p>
+                <button type="button" class="btn secondary" onclick="exportStudentsCSV()">Download student directory CSV</button>
             </div>
         </div>
     </div>
@@ -576,6 +644,7 @@
             guardEl.style.display = 'none';
             document.getElementById('stats-grid').style.display = 'grid';
             document.getElementById('admin-main').style.display = 'flex';
+            document.getElementById('refresh-dashboard').style.display = 'inline-flex';
 
             await refreshAllData();
         } catch (error) {
@@ -605,6 +674,19 @@
             loadTotalMcqCount(),
             loadSiteSettings()
         ]);
+        document.getElementById('last-refreshed').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    }
+
+    async function refreshDashboard() {
+        const button = document.getElementById('refresh-dashboard');
+        button.disabled = true;
+        button.textContent = 'Refreshing...';
+        try {
+            await refreshAllData();
+        } finally {
+            button.disabled = false;
+            button.textContent = '↻ Refresh';
+        }
     }
 
     async function loadTotalMcqCount() {
@@ -1024,7 +1106,19 @@
 
     function parsePayload(courseCode, isFree, raw) {
         const rows = [];
-        if (Array.isArray(raw)) {
+        if (raw?.format === 'exam-prep-admin-backup' && raw.courses && typeof raw.courses === 'object') {
+            const backedUpRows = raw.courses[courseCode];
+            if (!Array.isArray(backedUpRows)) return rows;
+            backedUpRows.forEach(item => {
+                if (!item?.question_data || typeof item.question_data !== 'object') return;
+                rows.push({
+                    course_code: courseCode,
+                    topic: item.topic || item.question_data.chapter || item.question_data.topic || 'General',
+                    question_data: item.question_data,
+                    is_free_preview: item.is_free_preview === true
+                });
+            });
+        } else if (Array.isArray(raw)) {
             raw.forEach(item => rows.push({
                 course_code: courseCode,
                 topic: item?.chapter || item?.topic || 'General',
@@ -1305,6 +1399,78 @@ function validateCandidateRows(rows) {
         document.body.appendChild(a);
         a.click();
         a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportAllQuestionsJSON() {
+        const button = document.getElementById('export-all-questions');
+        button.disabled = true;
+        button.textContent = 'Preparing backup...';
+        try {
+            const rows = await fetchAllRows(() => db.from('questions')
+                .select('course_code, topic, is_free_preview, question_data')
+                .order('course_code', { ascending: true })
+                .order('id', { ascending: true }));
+            const groupedRows = new Map();
+            for (const row of rows) {
+                const courseCode = String(row.course_code || 'uncategorized');
+                if (!groupedRows.has(courseCode)) groupedRows.set(courseCode, []);
+                groupedRows.get(courseCode).push({
+                    topic: row.topic || 'General',
+                    is_free_preview: row.is_free_preview === true,
+                    question_data: row.question_data
+                });
+            }
+            const courses = Object.fromEntries(groupedRows);
+            const backup = {
+                format: 'exam-prep-admin-backup',
+                exported_at: new Date().toISOString(),
+                courses
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `exams_prep_full_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showBanner('backup-status', true, `Downloaded ${rows.length} questions across all courses.`);
+        } catch (error) {
+            showBanner('backup-status', false, `Could not create backup: ${error.message}`);
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Download full backup';
+        }
+    }
+
+    function exportStudentsCSV() {
+        const columns = ['email', 'student_id', 'unlocked_courses', 'access_expires_at', 'registered_device_count', 'created_at'];
+        const csvValue = value => {
+            const text = String(value ?? '');
+            const safe = /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+            return `"${safe.replace(/"/g, '""')}"`;
+        };
+        const lines = [
+            columns.map(csvValue).join(','),
+            ...allStudents.map(student => [
+                student.email,
+                student.student_id,
+                (Array.isArray(student.unlocked_courses) ? student.unlocked_courses : []).join('; '),
+                student.access_expires_at,
+                Array.isArray(student.registered_devices) ? student.registered_devices.length : 0,
+                student.created_at
+            ].map(csvValue).join(','))
+        ];
+        const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `exams_prep_students_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
