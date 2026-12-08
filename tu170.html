@@ -67,6 +67,14 @@
         .chapter-name { font-weight: 700; font-size: 0.98rem; }
         .chapter-count { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
         .chapter-best { font-size: 0.78rem; color: var(--success); font-weight: 700; }
+        .resume-banner { background: var(--card-bg); border: 2px solid var(--purple); padding: 18px 22px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; box-shadow: var(--shadow-md); }
+        .resume-info h3 { margin: 0 0 4px 0; font-size: 1.05rem; font-weight: 800; color: var(--purple); }
+        .resume-info p { margin: 0; font-size: 0.86rem; color: var(--text-muted); font-weight: 600; }
+        .resume-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .resume-cta { padding: 11px 20px; background: var(--purple); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .resume-cta:hover { background: var(--purple-hover); }
+        .discard-cta { padding: 11px 14px; background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .discard-cta:hover { border-color: var(--error); color: var(--error); }
 
         /* COMPACT OPTIONS BAR */
         .setup-options-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
@@ -481,9 +489,6 @@
                 };
             });
 
-            const saved = loadSavedQuiz();
-            if (saved && tryResumeQuiz(saved)) return;
-
             buildSetupScreen();
         } catch (error) {
             console.error(error);
@@ -532,8 +537,38 @@
                 </button>
             </div>` : '';
 
+        let resumeHTML = '';
+        const saved = loadSavedQuiz();
+        if (saved) {
+            const idSet = new Set(allQuestions.map(q => q.id));
+            const validIds = saved.questionIds.filter(id => idSet.has(id));
+            if (validIds.length > 0) {
+                const answeredSoFar = Math.min(
+                    validIds.length,
+                    (saved.currentQuestionIndex || 0) + (saved.isQuestionChecked ? 1 : 0)
+                );
+                const chaptersSummary = Array.isArray(saved.chosenChapters) && saved.chosenChapters.length
+                    ? saved.chosenChapters.join(', ')
+                    : 'Saved Session';
+                resumeHTML = `
+                <div class="resume-banner">
+                    <div class="resume-info">
+                        <h3>📌 Continue Where You Left Off</h3>
+                        <p>${answeredSoFar} / ${validIds.length} answered · Score: ${saved.score || 0} · ${escapeHtml(chaptersSummary)}</p>
+                    </div>
+                    <div class="resume-actions">
+                        <button type="button" class="resume-cta" id="resume-quiz-btn">▶ Resume Quiz</button>
+                        <button type="button" class="discard-cta" id="discard-quiz-btn">✕ Clear</button>
+                    </div>
+                </div>`;
+            } else {
+                clearSavedQuiz();
+            }
+        }
+
         setupScreen.innerHTML = `
             ${paywallHTML}
+            ${resumeHTML}
             <div class="setup-card">
                 <div class="card-header-row">
                     <div>
@@ -622,6 +657,11 @@
         if (btn.id === 'select-all-btn') setAllChecked(true);
         else if (btn.id === 'clear-all-btn') setAllChecked(false);
         else if (btn.id === 'start-btn') startQuiz();
+        else if (btn.id === 'resume-quiz-btn') resumeQuiz();
+        else if (btn.id === 'discard-quiz-btn') {
+            clearSavedQuiz();
+            buildSetupScreen();
+        }
         else if (btn.classList.contains('count-chip')) {
             const raw = btn.dataset.limit;
             selectedQuestionLimit = raw === 'all' ? 'all' : Number(raw);
@@ -759,12 +799,19 @@
         loadQuestion();
     }
 
-    function tryResumeQuiz(saved) {
+    function resumeQuiz() {
+        const saved = loadSavedQuiz();
+        if (!saved) {
+            buildSetupScreen();
+            return;
+        }
+
         const idMap = new Map(allQuestions.map(q => [q.id, q]));
         const restored = saved.questionIds.map(id => idMap.get(id)).filter(Boolean);
         if (!restored.length) {
             clearSavedQuiz();
-            return false;
+            buildSetupScreen();
+            return;
         }
 
         activeQuestions = restored;
@@ -784,11 +831,12 @@
 
         startTimer(saved.elapsedSeconds || 0);
         loadQuestion(saved);
-        return true;
     }
 
     function goBackToMenu() {
-        clearSavedQuiz();
+        if (!isRetryRun && activeQuestions.length > 0 && currentQuestionIndex < activeQuestions.length) {
+            persistQuizState();
+        }
         stopTimer();
         quizMain.style.display = 'none';
         scoreScreen.style.display = 'none';
