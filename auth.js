@@ -1305,17 +1305,20 @@ window.fetchCourseQuestions = async function(courseCode) {
     }
 
     const unlocked = window.hasCourseAccess(courseCode);
-    const cacheKey = `qcache_${courseCode}_${unlocked ? 'unlocked' : 'free'}`;
+    const cacheKey = `qcache_v2_${courseCode}_${unlocked ? 'unlocked' : 'free'}`;
     const cached = sessionStorage.getItem(cacheKey);
     if (cached) {
         try { return JSON.parse(cached); } catch (e) {}
     }
 
-    const { data, error } = await window.db
+    let query = window.db
         .from('questions')
         .select('id, topic, question_data')
         .eq('course_code', courseCode)
         .order('id', { ascending: true });
+    if (!unlocked) query = query.eq('is_free_preview', true);
+
+    const { data, error } = await query;
 
     if (error) throw error;
     try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}

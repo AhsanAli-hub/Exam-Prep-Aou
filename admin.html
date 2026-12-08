@@ -905,16 +905,32 @@
         }
 
         if (parsedExpiry) {
-            const matched = allStudents.find(s =>
-                (s.email || '').toLowerCase() === identifier.toLowerCase() ||
-                String(s.student_id || '').toLowerCase() === identifier.toLowerCase()
-            );
-            if (matched) {
-                await db.rpc('admin_set_student_expiry', {
-                    p_user_id: matched.id,
-                    p_expires_at: parsedExpiry.toISOString(),
-                    p_reset_devices: true
-                });
+            const field = identifier.includes('@') ? 'email' : 'student_id';
+            const profileIdentifier = field === 'email' ? identifier.toLowerCase() : identifier;
+            const { data: matched, error: lookupError } = await db
+                .from('profiles')
+                .select('id')
+                .eq(field, profileIdentifier)
+                .maybeSingle();
+            if (lookupError) {
+                showBanner('manual-unlock-status', false, `Course unlocked, but the expiry could not be applied: ${lookupError.message}`);
+                await loadStudents();
+                return;
+            }
+            if (!matched) {
+                showBanner('manual-unlock-status', false, 'Course unlocked, but the student profile could not be found to apply the expiry.');
+                await loadStudents();
+                return;
+            }
+            const { error: expiryError } = await db.rpc('admin_set_student_expiry', {
+                p_user_id: matched.id,
+                p_expires_at: parsedExpiry.toISOString(),
+                p_reset_devices: true
+            });
+            if (expiryError) {
+                showBanner('manual-unlock-status', false, `Course unlocked, but the expiry could not be applied: ${expiryError.message}`);
+                await loadStudents();
+                return;
             }
         }
 
@@ -1327,11 +1343,21 @@ function validateCandidateRows(rows) {
         const isFree = document.getElementById('edit-free').value === 'true';
         const questionText = document.getElementById('edit-q-text').value.trim();
         const options = [0, 1, 2, 3].map(i => document.getElementById('edit-opt-' + i).value.trim());
+        const firstEmptyOption = options.indexOf('');
+        const optionCount = firstEmptyOption === -1 ? options.length : firstEmptyOption;
+        const hasOptionsAfterEmpty = firstEmptyOption !== -1 && options.slice(firstEmptyOption).some(Boolean);
         const answer = Number(document.getElementById('edit-answer').value);
-        if (!questionText || options.some(option => !option) || !Number.isInteger(answer) || answer < 0 || answer > 3) {
+        if (
+            !questionText ||
+            optionCount < 2 ||
+            hasOptionsAfterEmpty ||
+            !Number.isInteger(answer) ||
+            answer < 0 ||
+            answer >= optionCount
+        ) {
             return notifyAdmin({
                 title: 'Question details are incomplete',
-                message: 'Enter the question, all four options, and a valid correct-answer index.',
+                message: 'Enter the question and 2 to 4 consecutive options, then choose a valid correct-answer index.',
                 icon: '📝'
             });
         }
@@ -1339,7 +1365,7 @@ function validateCandidateRows(rows) {
             ...editingRow.question_data,
             chapter: newTopic,
             q: questionText,
-            options,
+            options: options.slice(0, optionCount),
             answer,
             explanation: document.getElementById('edit-expl').value.trim()
         };
